@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz do Workshop</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/animejs@3.2.1/lib/anime.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+        }
+        .question-card {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+            transform: perspective(1000px) rotateX(5deg);
+            transition: all 0.3s ease;
+        }
+        .question-card:hover {
+            transform: perspective(1000px) rotateX(0deg);
+        }
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover {
+            transform: translateY(-2px);
+        }
+        .correct {
+            background-color: #4ade80 !important;
+        }
+        .incorrect {
+            background-color: #f87171 !important;
+        }
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+    <div id="app" class="w-full max-w-3xl">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center bg-white rounded-xl p-8 shadow-2xl">
+       <div class="mb-6">
+        <img src="img/LOGOMARCA_3__1_-removebg-preview.png" 
+             alt="boas vindas" 
+             class="max-w-sm mx-auto">
+        <h1 class="text-4xl font-bold text-gray-800 mt-4">Quiz do Workshop dos Mentores Da Inovação</h1>
+    <p class="text-lg text-gray-600 mt-2">Teste seu conhecimento sobre IA e LinkedIn!</p>
+                <p class="text-lg text-gray-600 mt-2">Nesse quiz você irá responder 5 perguntas sobre o tema apresentado pela equipe.Sobre inteligência artificial e linkedin estão conectados.Te desejo uma boa sorte e bons estudos!</p>
+            </div>
+            <div class="mb-8">
+                <div class="flex justify-center space-x-2 mb-4">
+                    <span class="px-3 py-1 bg-green-100 text-green-800 rounded-full text-sm">2 Fácil</span>
+                    <span class="px-3 py-1 bg-yellow-100 text-yellow-800 rounded-full text-sm">2 Médio</span>
+                    <span class="px-3 py-1 bg-red-100 text-red-800 rounded-full text-sm">1 Difícil</span>
+                </div>
+                <p class="text-gray-500 mb-6">5 perguntas sobre IA no LinkedIn que vão desafiar seu conhecimento!</p>
+            </div>
+            <button onclick="startQuiz()" class="px-8 py-3 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-all transform hover:scale-105 pulse">
+                Começar Quiz <i data-feather="play" class="ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center mr-3">
+                        <i data-feather="zap" class="text-indigo-500"></i>
+                    </div>
+                    <span id="question-counter" class="font-bold text-gray-700">Pergunta 1/5</span>
+                </div>
+                <div class="bg-indigo-100 text-indigo-800 px-4 py-2 rounded-full font-bold">
+                    Pontuação: <span id="score">0</span>
+                </div>
+            </div>
+
+            <div id="question-container" class="question-card bg-white rounded-xl p-8 mb-6">
+                <h2 id="question" class="text-2xl font-bold text-gray-800 mb-6"></h2>
+                <div id="options" class="grid grid-cols-1 gap-3"></div>
+            </div>
+
+            <div id="feedback" class="hidden bg-white rounded-xl p-6 mb-6">
+                <h3 class="text-xl font-bold mb-3 flex items-center">
+                    <span id="feedback-icon" class="mr-2"></span>
+                    <span id="feedback-title"></span>
+                </h3>
+                <p id="feedback-text" class="text-gray-700"></p>
+                <button onclick="nextQuestion()" class="mt-4 px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-all">
+                    Próxima Pergunta <i data-feather="arrow-right" class="ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results-screen" class="hidden text-center bg-white rounded-xl p-8 shadow-xl">
+            <div id="result-icon" class="w-24 h-24 mx-auto mb-6 flex items-center justify-center rounded-full"></div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2" id="result-title"></h1>
+            <p class="text-xl text-gray-600 mb-6">Sua pontuação: <span id="final-score" class="font-bold">0</span>/5</p>
+            
+            <div id="result-details" class="mb-8 text-left max-w-md mx-auto">
+                <!-- Will be filled by JS -->
+            </div>
+
+            <div class="flex justify-center space-x-4 mb-8">
+                <button onclick="restartQuiz()" class="px-6 py-2 bg-indigo-600 text-white rounded-lg font-medium hover:bg-indigo-700 transition-all">
+                    Jogar Novamente <i data-feather="refresh-cw" class="ml-2"></i>
+                </button>
+                <button class="px-6 py-2 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition-all">
+                <p>Gostou do quiz? Siga nossa turma no Instagram para mais novidades:</p>
+                 <a href="https://www.instagram.com/ge.tecadm/" target="_blank" class="text-indigo-600 font-bold hover:underline">@ge.tecadm</a>
+                </button>
+                <div class="text-center text-gray-500 text-sm">
+               
+            </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Data
+        const quizData = [
+            {
+                question: "Qual destes NÃO é um uso comum de IA no LinkedIn?",
+                options: [
+                    "Recomendações de conexões",
+                    "Geração automática de posts",
+                    "Tradução de perfis em tempo real",
+                    "Previsão de salários"
+                ],
+                correct: 1,
+                difficulty: "Fácil",
+                explanation: "Enquanto LinkedIn usa IA para recomendações de conexões e traduções, a geração automática completa de posts ainda não é um recurso padrão da plataforma."
+            },
+            {
+                question: "Qual ferramenta de IA pode ajudar a otimizar seu perfil no LinkedIn?",
+                options: [
+                    "ChatGPT para revisar o texto",
+                    "Grammarly para correção gramatical",
+                    "LinkedIn Profile Strength Meter",
+                    "Todas as acima"
+                ],
+                correct: 3,
+                difficulty: "Fácil",
+                explanation: "Todas essas ferramentas podem ajudar: ChatGPT para sugestões de texto, Grammarly para gramática, e o próprio LinkedIn tem métricas de qualidade de perfil."
+            },
+            {
+                question: "Como os chatbots estão sendo usados no LinkedIn?",
+                options: [
+                    "Atendimento ao cliente automatizado",
+                    "Triagem inicial de candidatos",
+                    "Responder mensagens automáticas",
+                    "Todas as opções"
+                ],
+                correct: 3,
+                difficulty: "Médio",
+                explanation: "Chatbots no LinkedIn são usados em todas essas situações, especialmente por empresas grandes para lidar com alto volume de interações."
+            },
+            {
+                question: "Qual tendência de IA no recrutamento digital é mais impactante atualmente?",
+                options: [
+                    "Análise de vídeos de candidatos",
+                    "Match de habilidades com vagas",
+                    "Chatbots para entrevistas iniciais",
+                    "Análise de tom de voz em mensagens"
+                ],
+                correct: 1,
+                difficulty: "Médio",
+                explanation: "O match de habilidades com vagas usando IA é a aplicação mais difundida atualmente, ajudando recrutadores a encontrar candidatos mais relevantes."
+            },
+            {
+                question: "Qual destas tecnologias emergentes pode revolucionar o LinkedIn nos próximos anos?",
+                options: [
+                    "IA generativa para criar conteúdo personalizado",
+                    "Realidade aumentada para networking",
+                    "Blockchain para verificação de credenciais",
+                    "Todas as opções"
+                ],
+                correct: 3,
+                difficulty: "Difícil",
+                explanation: "Todas essas tecnologias estão sendo testadas e podem transformar significativamente a experiência no LinkedIn nos próximos anos."
+            }
+        ];
+
+        // Quiz State
+        let currentQuestion = 0;
+        let score = 0;
+        let selectedOption = null;
+
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const questionElement = document.getElementById('question');
+        const optionsElement = document.getElementById('options');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreElement = document.getElementById('score');
+        const feedbackElement = document.getElementById('feedback');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackText = document.getElementById('feedback-text');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const finalScoreElement = document.getElementById('final-score');
+        const resultTitle = document.getElementById('result-title');
+        const resultIcon = document.getElementById('result-icon');
+        const resultDetails = document.getElementById('result-details');
+
+        // Initialize
+        feather.replace();
+
+        // Start Quiz
+        function startQuiz() {
+            startScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            loadQuestion();
+            
+            anime({
+                targets: '#quiz-screen',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        // Load Question
+        function loadQuestion() {
+            const question = quizData[currentQuestion];
+            questionCounter.textContent = `Pergunta ${currentQuestion + 1}/${quizData.length}`;
+            questionElement.textContent = question.question;
+            
+            // Clear previous options
+            optionsElement.innerHTML = '';
+            
+            // Add new options
+            question.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.className = 'option-btn p-4 text-left rounded-lg border border-gray-200 hover:border-indigo-300 hover:bg-indigo-50';
+                button.textContent = option;
+                button.onclick = () => selectOption(index);
+                optionsElement.appendChild(button);
+            });
+            
+            // Reset feedback
+            feedbackElement.classList.add('hidden');
+        }
+
+        // Select Option
+        function selectOption(index) {
+            selectedOption = index;
+            const question = quizData[currentQuestion];
+            const options = document.querySelectorAll('.option-btn');
+            
+            // Disable all options
+            options.forEach(option => {
+                option.disabled = true;
+            });
+            
+            // Highlight selected option
+            if (index === question.correct) {
+                options[index].classList.add('correct');
+                score++;
+                scoreElement.textContent = score;
+            } else {
+                options[index].classList.add('incorrect');
+                options[question.correct].classList.add('correct');
+            }
+            
+            // Show feedback
+            showFeedback(index === question.correct);
+        }
+
+        // Show Feedback
+        function showFeedback(isCorrect) {
+            const question = quizData[currentQuestion];
+            
+            if (isCorrect) {
+                feedbackTitle.textContent = "Correto! 🎉";
+                feedbackText.textContent = question.explanation;
+                feedbackIcon.innerHTML = '<i data-feather="check-circle" class="text-green-500"></i>';
+            } else {
+                feedbackTitle.textContent = "Ops! Não foi dessa vez";
+                feedbackText.textContent = question.explanation;
+                feedbackIcon.innerHTML = '<i data-feather="x-circle" class="text-red-500"></i>';
+            }
+            
+            feedbackElement.classList.remove('hidden');
+            feather.replace();
+            
+            anime({
+                targets: '#feedback',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        // Next Question
+        function nextQuestion() {
+            currentQuestion++;
+            
+            if (currentQuestion < quizData.length) {
+                loadQuestion();
+                
+                anime({
+                    targets: '#question-container',
+                    opacity: [0, 1],
+                    translateY: [20, 0],
+                    duration: 600,
+                    easing: 'easeOutExpo'
+                });
+            } else {
+                showResults();
+            }
+        }
+
+        // Show Results
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            finalScoreElement.textContent = score;
+            
+            // Set result title and icon based on score
+            const percentage = (score / quizData.length) * 100;
+            
+            if (percentage >= 80) {
+                resultTitle.textContent = "Excelente! Você foi muito bem mas vale lembrar que é sempre bom continuar se aperfeiçoando.Por isso não deixe de continuar estudando!";
+                resultIcon.innerHTML = '<i data-feather="award" class="w-16 h-16 text-yellow-500"></i>';
+                resultIcon.classList.add('bg-yellow-100');
+            } else if (percentage >= 50) {
+                resultTitle.textContent = "Bom trabalho! Você já sabe muita coisa que algumas pessoas não sabem. Por isso você irá ser uma grande diferença no mercado de trabalho!";
+                resultIcon.innerHTML = '<i data-feather="thumbs-up" class="w-16 h-16 text-blue-500"></i>';
+                resultIcon.classList.add('bg-blue-100');
+            } else {
+                resultTitle.textContent = "Não desanime! Continue sempre estudando que você vai melhorar!";
+                resultIcon.innerHTML = '<i data-feather="alert-circle" class="w-16 h-16 text-purple-500"></i>';
+                resultIcon.classList.add('bg-purple-100');
+            }
+            
+            // Show detailed results
+            resultDetails.innerHTML = '';
+            quizData.forEach((question, index) => {
+                const div = document.createElement('div');
+                div.className = 'mb-4 pb-4 border-b border-gray-100';
+                
+                const questionText = document.createElement('p');
+                questionText.className = 'font-medium text-gray-800';
+                questionText.textContent = `Pergunta ${index + 1}: ${question.question}`;
+                
+                const difficulty = document.createElement('p');
+                difficulty.className = 'text-sm mb-2';
+                difficulty.innerHTML = `<span class="font-medium">Dificuldade:</span> <span class="${getDifficultyColor(question.difficulty)}">${question.difficulty}</span>`;
+                
+                div.appendChild(questionText);
+                div.appendChild(difficulty);
+                resultDetails.appendChild(div);
+            });
+            
+            feather.replace();
+            
+            anime({
+                targets: '#results-screen',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutExpo'
+            });
+        }
+
+        // Get difficulty color
+        function getDifficultyColor(difficulty) {
+            switch(difficulty) {
+                case 'Fácil': return 'text-green-600';
+                case 'Médio': return 'text-yellow-600';
+                case 'Difícil': return 'text-red-600';
+                default: return 'text-gray-600';
+            }
+        }
+
+        // Restart Quiz
+        function restartQuiz() {
+            currentQuestion = 0;
+            score = 0;
+            selectedOption = null;
+            scoreElement.textContent = '0';
+            
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            anime({
+                targets: '#start-screen',
+                opacity: [0, 1],
+                translateY: [20, 0],
+                duration: 600,
+                easing: 'easeOutExpo'
+            });
+        }
+        // Fallback Share
+        function fallbackShare(text) {
+            const shareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`;
+            window.open(shareUrl, '_blank');
+        }
+    </script>
+</body>
+</html>
